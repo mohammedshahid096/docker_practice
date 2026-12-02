@@ -24,6 +24,9 @@ class RabbitMQConsumer {
     this.consumeNewVideoNotification();
     this.consumeLiveStreamNotification();
     this.consumeAnyMatchingNotifications();
+
+    // delayed
+    this.processOrderUpdates();
   }
 
   // direct
@@ -335,6 +338,42 @@ class RabbitMQConsumer {
       } catch (error) {
         logger.error(
           "services - rabbitmq - consumer.service - consumeAnyMatchingNotifications",
+          error,
+        );
+        // channel.nack(msg);
+      }
+    });
+  }
+
+  // delay for batch based
+  private async processOrderUpdates() {
+    const channel = await getRabbitMQChannel();
+
+    await channel.assertQueue(queueNames.delayOrderUpdatesQueue, {
+      durable: true,
+    });
+
+    channel.consume(queueNames.delayOrderUpdatesQueue, async (msg) => {
+      if (!msg) return;
+      try {
+        const content = JSON.parse(msg.content.toString()) as any;
+
+        logger.info(
+          `consumer.Service - processOrderUpdates ==> Received message for bactch: ${content.batchId}`,
+        );
+
+        // update the orders logic
+        await new Promise((resolve) => {
+          setTimeout(() => {
+            console.log("Started shipping done");
+            resolve(true);
+          }, 2000);
+        });
+
+        channel.ack(msg);
+      } catch (error) {
+        logger.error(
+          "services - rabbitmq - consumer.service - processOrderUpdates",
           error,
         );
         // channel.nack(msg);

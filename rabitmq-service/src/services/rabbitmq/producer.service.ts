@@ -167,6 +167,42 @@ class RabbitMQProducer {
 
     return true;
   }
+
+  // ---------------delay ------------------
+  async sendToDelayQueue(batchId: string, orders: any, delay: number) {
+    logger.info(`producer.service - sendToDelayQueue `, batchId);
+
+    const channel = await getRabbitMQChannel();
+
+    // creating a header exchange
+    await channel.assertExchange(
+      queueExchange.delayedExchange,
+      "x-delayed-message",
+      {
+        arguments: {
+          "x-delayed-type": "direct",
+        },
+      },
+    );
+
+    await channel.assertQueue(queueNames.delayOrderUpdatesQueue, {
+      durable: true,
+    });
+    await channel.bindQueue(
+      queueNames.delayOrderUpdatesQueue,
+      queueExchange.delayedExchange,
+      "",
+    );
+
+    channel.publish(
+      queueExchange.delayedExchange,
+      "",
+      Buffer.from(JSON.stringify({ batchId, orders })),
+      {
+        headers: { "x-delay": delay },
+      },
+    );
+  }
 }
 
 export default RabbitMQProducer;

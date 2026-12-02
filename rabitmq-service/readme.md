@@ -32,3 +32,25 @@ flowchart LR
 ## Playlist Reference
 
 https://www.youtube.com/playlist?list=PLZVBmpM0E_DHlA9Fz4QznfPjUKPIz48I7
+
+# RabbitMQ Delayed Message Exchange Setup
+
+This service runs **RabbitMQ 4.2 (Management)** in Docker with the `rabbitmq_delayed_message_exchange` (`4.2.0`) plugin pre-installed and enabled.
+
+## Project Structure
+
+```text
+rabitmq-service/
+├── docker-compose.yml
+├── Dockerfile
+└── src/
+    └── services/
+        └── rabbitmq/
+            └── rabbitmq_delayed_message_exchange-4.2.0.ez
+```
+
+### Plugin Report
+
+```
+https://github.com/rabbitmq/rabbitmq-delayed-message-exchange
+```

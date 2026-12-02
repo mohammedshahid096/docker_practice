@@ -2,6 +2,8 @@ import express, { Application, Request, Response, NextFunction } from "express";
 import errorHandling from "./utils/errorHandling.util";
 import RabbitMQProducer from "./services/rabbitmq/producer.service";
 import { connectRabbitMQ } from "./config/rabbitmq.config";
+import { v4 as uuidv4 } from "uuid";
+import { faker } from "@faker-js/faker";
 
 const app: Application = express();
 
@@ -97,6 +99,24 @@ app.get("/headers", (_req, res) => {
     },
     "someone like on your vlog",
   );
+  res.send(true);
+});
+
+app.get("/delay", (_req, res) => {
+  const batchId = "Batch_" + uuidv4();
+
+  let randomCount = Math.floor(Math.random() * 10) + 1;
+
+  const orders = Array.from({ length: randomCount }, () => ({
+    orderId: uuidv4(),
+    item: faker.commerce.productName(),
+  }));
+
+  const delay = 1000;
+  const rabbitmqProducer = new RabbitMQProducer();
+
+  rabbitmqProducer.sendToDelayQueue(batchId, orders, delay);
+
   res.send(true);
 });
 

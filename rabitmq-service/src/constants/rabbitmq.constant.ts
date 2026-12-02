@@ -4,6 +4,8 @@ export const queueNames = {
   subscribeUsersMailQueue: "subscribed_users_mail_queue",
   orderQueue: "order_queue",
   paymentQueue: "payment_queue",
+
+  delayOrderUpdatesQueue: "delayed_order_updates_queue",
 };
 
 export const queueExchange = {
@@ -13,6 +15,8 @@ export const queueExchange = {
   newProductLaunchFanout: "new_product_launch",
 
   headerExchange: "header_exchange",
+
+  delayedExchange: "delayed_exchange",
 };
 
 export const queueRouting = {
