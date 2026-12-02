@@ -5,9 +5,19 @@ import RabbitMQConsumer from "../services/rabbitmq/consumer.service.js";
 
 let connection: ChannelModel;
 let channel: Channel | undefined;
+let isShuttingDown = false;
 
 let reconnectAttempts = 0;
 const MAX_RECONNECT_ATTEMPTS = 3;
+
+const stopServer = (reason: string): never => {
+  if (!isShuttingDown) {
+    isShuttingDown = true;
+    console.log(`${red("[RabbitMQ]")} ${reason} Shutting down server...`);
+    process.exit(1);
+  }
+  return undefined as never;
+};
 
 export const connectRabbitMQ = async (): Promise<void> => {
   try {
@@ -20,6 +30,8 @@ export const connectRabbitMQ = async (): Promise<void> => {
     });
 
     connection.on("close", async () => {
+      if (isShuttingDown) return;
+
       console.log(`${yellow("[RabbitMQ]")} Connection closed.`);
 
       if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
@@ -32,13 +44,15 @@ export const connectRabbitMQ = async (): Promise<void> => {
         );
 
         setTimeout(() => {
-          connectRabbitMQ().catch(() => {});
+          connectRabbitMQ();
         }, delay);
       } else {
         console.log(
           `${red("[RabbitMQ]")} Max reconnect attempts reached. Exiting...`,
         );
-        // process.exit(1);
+        stopServer(
+          `Max reconnect attempts (${MAX_RECONNECT_ATTEMPTS}) reached after close.`,
+        );
       }
     });
 
@@ -51,16 +65,22 @@ export const connectRabbitMQ = async (): Promise<void> => {
 
     console.log(`${magenta("[RabbitMQ]")} Connected successfully.`);
   } catch (error: any) {
-    console.log(`${red("[RabbitMQ]")} Connection failed:`, error.message);
+    if (isShuttingDown) return;
+
+    console.log(`${red("[RabbitMQ]")} Connection failed:`, error.code);
 
     if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
       reconnectAttempts++;
 
       setTimeout(() => {
-        connectRabbitMQ().catch(() => {});
+        connectRabbitMQ();
       }, reconnectAttempts * 2000);
     } else {
-      //   process.exit(1);
+      console.log(
+        `${red("[RabbitMQ]")} Max Attemps Reached:`,
+        reconnectAttempts,
+      );
+      stopServer(`Max attempts reached (${reconnectAttempts}).`);
     }
 
     // throw error;
