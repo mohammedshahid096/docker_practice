@@ -1,0 +1,52 @@
+# docker-compose.yml
+version: "3.8"
+
+services:
+  primary:
+    image: postgres:16
+    container_name: pg_primary
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: test_db
+    # Configure replication settings via command line arguments
+    command: >
+      postgres
+      -c wal_level=replica
+      -c max_wal_senders=10
+      -c wal_keep_size=64MB
+      -c hba_file=/etc/postgresql/pg_hba.conf
+    volumes:
+      - ./primary-init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./primary-pg_hba.conf:/etc/postgresql/pg_hba.conf
+      - primary_data:/var/lib/postgresql/data
+    ports:
+      - "5434:5432"
+    networks:
+      - pg_network
+
+  replica:
+    # Build from our custom Dockerfile
+    build:
+      context: .
+      dockerfile: Dockerfile.replica
+    container_name: pg_replica
+    environment:
+      # Password for the 'replicator' user to run pg_basebackup
+      PGPASSWORD: admin
+    depends_on:
+      - primary
+    volumes:
+      - replica_data:/var/lib/postgresql/data
+    ports:
+      - "5435:5432" # Exposed on 5435 so it doesn't conflict with the primary
+    networks:
+      - pg_network
+
+volumes:
+  primary_data:
+  replica_data:
+
+networks:
+  pg_network:
+    driver: bridge

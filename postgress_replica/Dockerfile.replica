@@ -1,0 +1,10 @@
+# Dockerfile.replica
+FROM postgres:16
+
+# Copy the initialization script into the image
+COPY replica-init.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/replica-init.sh
+
+# Override the entrypoint to run our script first
+ENTRYPOINT ["/usr/local/bin/replica-init.sh"]
+CMD ["postgres"]
