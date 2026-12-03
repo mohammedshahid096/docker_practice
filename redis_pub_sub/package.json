@@ -7,18 +7,22 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "subscriber": "node --watch --import tsx/esm subscriber.ts",
-    "publisher": "node --watch --import tsx/esm publisher.ts"
+    "publisher": "node --watch --import tsx/esm publisher.ts",
+    "server": "node --watch --import tsx/esm server.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "colorette": "^2.0.20",
-    "ioredis": "^6.1.1"
+    "ioredis": "^6.1.1",
+    "express": "^5.2.1",
+    "@faker-js/faker": "^10.6.0"
   },
   "devDependencies": {
     "@types/node": "^25.5.0",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@types/express": "^5.0.6"
   }
 }
